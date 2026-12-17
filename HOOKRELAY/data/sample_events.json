@@ -1,0 +1,33 @@
+[
+  {
+    "type": "invoice.paid",
+    "idempotency_key": "demo-invoice-1001",
+    "data": {
+      "invoice_id": "INV-1001",
+      "customer_id": "CUS-0042",
+      "amount_minor": 450000,
+      "currency": "EUR",
+      "paid_at": "2026-01-10T09:30:00Z"
+    }
+  },
+  {
+    "type": "invoice.paid",
+    "idempotency_key": "demo-invoice-1002",
+    "data": {
+      "invoice_id": "INV-1002",
+      "customer_id": "CUS-0107",
+      "amount_minor": 89000,
+      "currency": "EUR",
+      "paid_at": "2026-01-12T14:05:00Z"
+    }
+  },
+  {
+    "type": "customer.created",
+    "idempotency_key": "demo-customer-0042",
+    "data": {
+      "customer_id": "CUS-0042",
+      "country": "ES",
+      "plan": "sample"
+    }
+  }
+]

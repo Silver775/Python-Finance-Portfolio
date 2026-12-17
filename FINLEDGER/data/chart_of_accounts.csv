@@ -1,0 +1,7 @@
+1000,Cash,ASSET
+1100,Accounts Receivable,ASSET
+2000,Accounts Payable,LIABILITY
+3000,Owner Equity,EQUITY
+4000,Consulting Revenue,INCOME
+5000,Software Expense,EXPENSE
+5100,Bank Fees,EXPENSE

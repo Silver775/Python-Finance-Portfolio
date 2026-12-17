@@ -1,0 +1,190 @@
+openapi: 3.0.3
+info:
+  title: Payments API (fictional)
+  version: 2.0.0
+  description: |
+    Proposed revision of the sample contract. It intentionally contains
+    breaking and non-breaking changes so `specguard diff` can demonstrate
+    every exit policy. All data is fictional.
+servers:
+  - url: https://api.example.test
+paths:
+  /payments:
+    get:
+      operationId: listPayments
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, settled, refunded]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            format: int64
+        - name: cursor
+          in: query
+          schema:
+            type: string
+        - name: tenantId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: A page of payments
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentList"
+        "429":
+          description: Too many requests
+    post:
+      operationId: createPayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentRequest"
+      responses:
+        "201":
+          description: Payment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "409":
+          description: Duplicate idempotency key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /payments/{paymentId}:
+    parameters:
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getPayment
+      responses:
+        "200":
+          description: Payment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /refunds:
+    post:
+      operationId: createRefund
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefundRequest"
+      responses:
+        "202":
+          description: Refund accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Refund"
+components:
+  schemas:
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount:
+          type: integer
+          format: int64
+          description: Amount in minor units
+        currency:
+          type: string
+          enum: [EUR, USD, GBP]
+    PaymentStatus:
+      type: string
+      enum: [settled, failed, refunded]
+    PaymentRequest:
+      type: object
+      allOf:
+        - $ref: "#/components/schemas/Money"
+        - type: object
+          required: [reference, idempotencyKey]
+          properties:
+            reference:
+              type: string
+              maxLength: 35
+            description:
+              type: string
+            idempotencyKey:
+              type: string
+              format: uuid
+    Payment:
+      allOf:
+        - $ref: "#/components/schemas/PaymentRequest"
+        - type: object
+          required: [id, status, createdAt]
+          properties:
+            id:
+              type: string
+              format: uuid
+            status:
+              $ref: "#/components/schemas/PaymentStatus"
+            createdAt:
+              type: string
+              format: date-time
+    PaymentList:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Payment"
+        nextCursor:
+          type: string
+          nullable: true
+    RefundRequest:
+      type: object
+      required: [amount]
+      properties:
+        amount:
+          type: integer
+          format: int64
+        reason:
+          type: string
+    Refund:
+      allOf:
+        - $ref: "#/components/schemas/RefundRequest"
+        - type: object
+          required: [id, status, paymentId]
+          properties:
+            id:
+              type: string
+            status:
+              type: string
+              enum: [queued, processed]
+            paymentId:
+              type: string
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string

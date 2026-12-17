@@ -1,0 +1,44 @@
+name: FINLEDGER - build and test
+
+on:
+  push:
+    paths:
+      - 'FINLEDGER/**'
+      - '.github/workflows/finledger-ci.yml'
+  pull_request:
+    paths:
+      - 'FINLEDGER/**'
+      - '.github/workflows/finledger-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  finledger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12']
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install FINLEDGER with dev dependencies
+        run: python -m pip install -e ".[dev]"
+        working-directory: FINLEDGER
+
+      - name: Build FINLEDGER
+        run: bash ./build.sh
+        working-directory: FINLEDGER
+
+      - name: Run quality gates
+        run: bash ./check.sh
+        working-directory: FINLEDGER

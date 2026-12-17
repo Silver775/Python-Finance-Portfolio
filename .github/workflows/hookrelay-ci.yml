@@ -1,0 +1,44 @@
+name: HOOKRELAY - build and test
+
+on:
+  push:
+    paths:
+      - 'HOOKRELAY/**'
+      - '.github/workflows/hookrelay-ci.yml'
+  pull_request:
+    paths:
+      - 'HOOKRELAY/**'
+      - '.github/workflows/hookrelay-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hookrelay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12']
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install HOOKRELAY with dev dependencies
+        run: python -m pip install -e ".[dev]"
+        working-directory: HOOKRELAY
+
+      - name: Build HOOKRELAY
+        run: bash ./build.sh
+        working-directory: HOOKRELAY
+
+      - name: Run quality gates
+        run: bash ./check.sh
+        working-directory: HOOKRELAY

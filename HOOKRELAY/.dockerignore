@@ -1,0 +1,14 @@
+.venv
+.git
+.coverage
+.mypy_cache
+.pytest_cache
+.ruff_cache
+output
+tests
+__pycache__
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+htmlcov
